@@ -14,8 +14,6 @@ enum AppTab: Hashable {
 enum Route: Hashable {
     case parentProfile(Parent.ID)
     case medications(Parent.ID)
-    case escalation(Parent.ID)
-    case inviteSibling
     case addParent
     case dates
     case stories

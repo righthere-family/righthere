@@ -5373,6 +5373,40 @@
         }
       }
     },
+    "profile.premiumNeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This setting comes with Premium and was not saved. The rest is in place."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта настройка работает с Премиумом и не сохранилась. Остальное на месте."
+          }
+        }
+      }
+    },
+    "profile.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save. Check the connection and try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не получилось сохранить. Проверь интернет и попробуй ещё раз."
+          }
+        }
+      }
+    },
     "push.action.wave": {
       "extractionState": "manual",
       "localizations": {
@@ -5777,40 +5811,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сменили телефон?"
-          }
-        }
-      }
-    },
-    "route.escalation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not answering yet"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока не отметилась"
-          }
-        }
-      }
-    },
-    "route.inviteSibling": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Invite a sibling"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пригласить близких"
           }
         }
       }

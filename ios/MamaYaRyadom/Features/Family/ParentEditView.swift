@@ -123,10 +123,11 @@ struct ParentEditView: View {
                         .padding(.top, 22)
                 }
 
-                if model.saveFailed {
-                    Text(L10n.setupError)
+                if model.premiumRefused || model.saveFailed {
+                    Text(model.premiumRefused ? L10n.profilePremiumNeeded : L10n.profileSaveFailed)
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.alert)
+                        .lineSpacing(3)
                         .padding(.top, 12)
                 }
 
@@ -378,6 +379,7 @@ final class ParentEditViewModel {
     private(set) var isRefreshingInvite = false
     private(set) var isSaving = false
     private(set) var saveFailed = false
+    private(set) var premiumRefused = false
     private var timezone = "Europe/Moscow"
 
     let citySearch = CitySearch()
@@ -428,8 +430,10 @@ final class ParentEditViewModel {
     var gender = "f"
     private(set) var eveningTime: String?
     private(set) var eveningChanged = false
+    private var savedEveningTime: String?
     private(set) var windowMinutes = 180
     private(set) var windowChanged = false
+    private var savedWindowMinutes = 180
     private(set) var wantsPaywall = false
     private(set) var reminders: Parent.Reminders = .on
     private(set) var isChangingReminders = false
@@ -447,7 +451,9 @@ final class ParentEditViewModel {
         kind = member.parent.kind
         gender = member.parent.gender.rawValue
         eveningTime = member.parent.eveningTime
+        savedEveningTime = eveningTime
         windowMinutes = member.parent.windowMinutes
+        savedWindowMinutes = windowMinutes
         name = member.parent.displayName
         phone = member.parent.phone ?? ""
         loadedCity = member.parent.cityName
@@ -563,6 +569,7 @@ final class ParentEditViewModel {
         guard canSave else { return false }
         isSaving = true
         saveFailed = false
+        premiumRefused = false
         defer { isSaving = false }
         let isCityChanged = cityQuery != loadedCity
         let city = isCityChanged ? (selectedCity?.displayName ?? cityQuery) : loadedCity
@@ -578,13 +585,31 @@ final class ParentEditViewModel {
                 botLanguage: botLang,
                 gender: gender
             )
+            var refusals = 0
+            var failures = 0
             if eveningChanged, let parentId {
-                _ = try? await FamilyAPI().setEveningTime(parentId: parentId, time: eveningTime)
+                let saved = try? await FamilyAPI().setEveningTime(parentId: parentId, time: eveningTime)
+                if saved == true {
+                    savedEveningTime = eveningTime
+                } else {
+                    eveningTime = savedEveningTime
+                    if saved == false { refusals += 1 } else { failures += 1 }
+                }
+                eveningChanged = false
             }
             if windowChanged, let parentId {
-                _ = try? await FamilyAPI().setWindow(parentId: parentId, minutes: windowMinutes)
+                let saved = try? await FamilyAPI().setWindow(parentId: parentId, minutes: windowMinutes)
+                if saved == true {
+                    savedWindowMinutes = windowMinutes
+                } else {
+                    windowMinutes = savedWindowMinutes
+                    if saved == false { refusals += 1 } else { failures += 1 }
+                }
+                windowChanged = false
             }
-            return true
+            saveFailed = failures > 0
+            premiumRefused = failures == 0 && refusals > 0
+            return refusals + failures == 0
         } catch {
             saveFailed = true
             return false

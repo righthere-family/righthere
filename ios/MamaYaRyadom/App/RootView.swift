@@ -185,8 +185,6 @@ struct RootView: View {
             ParentEditView(parentId: id)
         case .medications(let id):
             MedsView(parentId: id)
-        case .escalation:
-            PlaceholderScreen(title: L10n.routeEscalation)
         case .addParent:
             AddParentView()
         case .dates:
@@ -195,25 +193,10 @@ struct RootView: View {
             StoriesView()
         case .messages:
             MessagesView()
-        case .inviteSibling:
-            PlaceholderScreen(title: L10n.routeInviteSibling)
         case .paywall:
             PaywallView()
         case .settings:
             SettingsView()
         }
-    }
-}
-
-// MARK: - Placeholder
-
-struct PlaceholderScreen: View {
-    let title: String
-
-    var body: some View {
-        Text(title)
-            .foregroundStyle(Palette.inkSecondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.background)
     }
 }

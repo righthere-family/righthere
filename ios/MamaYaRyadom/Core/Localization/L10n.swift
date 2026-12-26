@@ -75,6 +75,8 @@ enum L10n {
 
     static var postcardSignature: String { String(localized: "postcard.signature", bundle: bundle) }
     static var postcardSignaturePlaceholder: String { String(localized: "postcard.signaturePlaceholder", bundle: bundle) }
+    static var profileSaveFailed: String { String(localized: "profile.saveFailed", bundle: bundle) }
+    static var profilePremiumNeeded: String { String(localized: "profile.premiumNeeded", bundle: bundle) }
     static var settingsMyName: String { String(localized: "settings.myName", bundle: bundle) }
     static var settingsAccount: String { String(localized: "settings.account", bundle: bundle) }
     static var settingsAppleLinked: String { String(localized: "settings.appleLinked", bundle: bundle) }
@@ -241,8 +243,6 @@ enum L10n {
 
     static var routeParentProfile: String { String(localized: "route.parentProfile", bundle: bundle) }
     static var routeMedications: String { String(localized: "route.medications", bundle: bundle) }
-    static var routeEscalation: String { String(localized: "route.escalation", bundle: bundle) }
-    static var routeInviteSibling: String { String(localized: "route.inviteSibling", bundle: bundle) }
     static var routePaywall: String { String(localized: "route.paywall", bundle: bundle) }
     static var routeSettings: String { String(localized: "route.settings", bundle: bundle) }
 
