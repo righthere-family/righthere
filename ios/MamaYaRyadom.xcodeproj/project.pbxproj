@@ -22,6 +22,7 @@
 		2FAD686A50F52A6A37A01292 /* FormField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03FBDAB3C3280B3E39255347 /* FormField.swift */; };
 		33B9E22D3905789C0CB56103 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 712A1BB4D670032B9140F855 /* RootView.swift */; };
 		3C7466334E74E4A14FD4D585 /* TodaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9730C108962B55E4FCD5F2D /* TodaySnapshot.swift */; };
+		417CFC02A0096AC8101B8814 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */; };
 		41ADC14854D2E4EDB70CE5E4 /* FamilyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F3486DD1902217102394B3 /* FamilyView.swift */; };
 		4A9BE560955F0F2EB1AB8E38 /* MedsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE236D13BAC15D3FDB680C1 /* MedsViewModel.swift */; };
 		4B4894534F8D209E39AD5467 /* AppleAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EA0A06A097056AC227EF99C /* AppleAccount.swift */; };
@@ -57,6 +58,7 @@
 		9883E191841A3A43F253DCEB /* ConfirmDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D721CA2E6502D01022447EE9 /* ConfirmDialog.swift */; };
 		9F55B475DFAE060752C9693C /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFCF113DF1734566721629B6 /* OnboardingView.swift */; };
 		A66D4689991A134012B0A629 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE3EE7F1D8F0345414256AF /* SharedStore.swift */; };
+		A686A30D291E52891AB792CF /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */; };
 		A7310FE2CD1B130D4414D591 /* Parent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CE1DC4E0FFA1104A5A0F8C0 /* Parent.swift */; };
 		A7C29ABAA1C6FB57D530254B /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518A724C9248F0FD5B8699D4 /* Palette.swift */; };
 		AB917C0A34C2F9F5212E4760 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF14FA8A023CE3F58D885E4B /* PaywallView.swift */; };
@@ -172,6 +174,7 @@
 		DA356F53BE74C9BED1621A69 /* MamaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MamaApp.swift; sourceTree = "<group>"; };
 		DB16E9B8301CA1226B40F65A /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		DCAEFE5432C64AB26242FF58 /* Products.storekit */ = {isa = PBXFileReference; path = Products.storekit; sourceTree = "<group>"; };
+		DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		DF14FA8A023CE3F58D885E4B /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		E573EAA76E7B222766F5F7FB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		E6F3486DD1902217102394B3 /* FamilyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyView.swift; sourceTree = "<group>"; };
@@ -457,6 +460,7 @@
 			isa = PBXGroup;
 			children = (
 				04E83B75C7818E30B09DAD20 /* BrandMark.swift */,
+				DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */,
 				E573EAA76E7B222766F5F7FB /* Localizable.xcstrings */,
 				EAE3EE7F1D8F0345414256AF /* SharedStore.swift */,
 				416A5EE92483E51C84BCC2DB /* WidgetSnapshot.swift */,
@@ -555,6 +559,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A686A30D291E52891AB792CF /* InfoPlist.xcstrings in Resources */,
 				DCD7D6454805263CBE80D0E6 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -564,6 +569,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2C607543E12378E5EB531F90 /* Assets.xcassets in Resources */,
+				417CFC02A0096AC8101B8814 /* InfoPlist.xcstrings in Resources */,
 				FF1A91C0522D3755E4279A9E /* LaunchScreen.storyboard in Resources */,
 				D154650C3320FC33BA6A7E1A /* Localizable.xcstrings in Resources */,
 				8FDEF1F6AEAEE544D34174D1 /* Products.storekit in Resources */,
