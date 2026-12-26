@@ -39,6 +39,13 @@ struct FamilyAPI: Sendable {
         )
     }
 
+    func week(parentId: UUID? = nil) async throws -> [String] {
+        try await call(
+            "app_week",
+            params: MedsParams(pAppToken: AppConfig.familyToken, pParentId: parentId)
+        )
+    }
+
     func meds(parentId: UUID? = nil) async throws -> [MedInfo] {
         try await call(
             "app_meds",

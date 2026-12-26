@@ -102,7 +102,8 @@ final class TodayViewModel {
         calendar.locale = L10n.locale
         let today = calendar.startOfDay(for: .now)
         let symbols = calendar.shortStandaloneWeekdaySymbols
-        let results = weeks[parent.id] ?? []
+        let loaded = (weeks[parent.id] ?? []).suffix(7)
+        let results = Array(repeating: WeekDayResult.blank, count: loaded.isEmpty ? 0 : 7 - loaded.count) + loaded
         let weekdays = zip(0..<7, results).compactMap { offset, result -> TodayCardState.WeekDay? in
             guard let date = calendar.date(byAdding: .day, value: offset - 6, to: today) else {
                 return nil
