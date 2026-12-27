@@ -3096,6 +3096,23 @@
         }
       }
     },
+    "family.removeFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't remove. Check the connection and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось убрать. Проверь интернет и попробуй ещё раз."
+          }
+        }
+      }
+    },
     "family.removeLast" : {
       "extractionState" : "manual",
       "localizations" : {

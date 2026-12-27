@@ -13,6 +13,7 @@ struct ParentEditView: View {
     @State private var model = ParentEditViewModel()
     @State private var isConfirmingRemoval = false
     @State private var isConfirmingArchive = false
+    @State private var scrollPosition = ScrollPosition()
 
     var body: some View {
         ScrollView {
@@ -154,6 +155,7 @@ struct ParentEditView: View {
             archiveButton
             removeButton
         }
+        .scrollPosition($scrollPosition)
         .background(Palette.background)
         .navigationTitle(L10n.editTitle(kind: model.kind))
         .navigationBarTitleDisplayMode(.inline)
@@ -166,6 +168,29 @@ struct ParentEditView: View {
             if wants {
                 isShowingPaywall = true
                 model.paywallShown()
+            }
+        }
+        .onChange(of: model.removalError) { _, error in
+            guard error != nil else { return }
+            withAnimation { scrollPosition.scrollTo(edge: .bottom) }
+        }
+        .confirmDialog(
+            L10n.remindersStopConfirm,
+            message: L10n.remindersOffHint,
+            actionTitle: L10n.remindersStopAction,
+            isPresented: $isConfirmingArchive
+        ) {
+            Task {
+                if await model.setArchived(true) { dismiss() }
+            }
+        }
+        .confirmDialog(
+            L10n.familyRemoveConfirm(model.name),
+            actionTitle: L10n.familyRemoveAction,
+            isPresented: $isConfirmingRemoval
+        ) {
+            Task {
+                if await model.remove() { dismiss() }
             }
         }
     }
@@ -245,16 +270,6 @@ struct ParentEditView: View {
                     .padding(.vertical, 14)
             }
             .padding(.top, 8)
-            .confirmDialog(
-                L10n.remindersStopConfirm,
-                message: L10n.remindersOffHint,
-                actionTitle: L10n.remindersStopAction,
-                isPresented: $isConfirmingArchive
-            ) {
-                Task {
-                    if await model.setArchived(true) { dismiss() }
-                }
-            }
         }
     }
 
@@ -334,25 +349,32 @@ struct ParentEditView: View {
     @ViewBuilder
     private var removeButton: some View {
         if model.canRemove {
-            Button(role: .destructive) {
-                isConfirmingRemoval = true
-            } label: {
-                Text(L10n.familyRemoveParent)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Palette.alert)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+            VStack(spacing: 0) {
+                if let error = model.removalError {
+                    Text(error == .last ? L10n.familyRemoveLast : L10n.familyRemoveFailed)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Palette.alert)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(3)
+                        .padding(.horizontal, 20)
+                }
+
+                Button(role: .destructive) {
+                    isConfirmingRemoval = true
+                } label: {
+                    Text(L10n.familyRemoveParent)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Palette.alert)
+                        .opacity(model.isRemoving ? 0 : 1)
+                        .overlay {
+                            if model.isRemoving { ProgressView() }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .disabled(model.isRemoving)
             }
             .padding(.top, 8)
-            .confirmDialog(
-                L10n.familyRemoveConfirm(model.name),
-                actionTitle: L10n.familyRemoveAction,
-                isPresented: $isConfirmingRemoval
-            ) {
-                Task {
-                    if await model.remove() { dismiss() }
-                }
-            }
         }
     }
 
@@ -363,6 +385,11 @@ struct ParentEditView: View {
 @Observable
 @MainActor
 final class ParentEditViewModel {
+    enum RemovalError {
+        case failed
+        case last
+    }
+
     var name = ""
     var phone = ""
     var cityQuery = ""
@@ -421,6 +448,8 @@ final class ParentEditViewModel {
 
     private(set) var parentId: UUID?
     private(set) var canRemove = false
+    private(set) var isRemoving = false
+    private(set) var removalError: RemovalError?
     private(set) var kind: Parent.Kind = .mom
     var gender = "f"
     private(set) var eveningTime: String?
@@ -551,8 +580,22 @@ final class ParentEditViewModel {
     }
 
     func remove() async -> Bool {
-        guard let parentId else { return false }
-        return (try? await FamilyAPI().removeParent(id: parentId)) ?? false
+        guard let parentId, !isRemoving else { return false }
+        isRemoving = true
+        removalError = nil
+        defer { isRemoving = false }
+        guard let isRemoved = try? await FamilyAPI().removeParent(id: parentId) else {
+            removalError = .failed
+            return false
+        }
+        guard !isRemoved else { return true }
+        guard let family = try? await service?.todaySnapshot().everyone else {
+            removalError = .failed
+            return false
+        }
+        guard family.contains(where: { $0.parent.id == parentId }) else { return true }
+        removalError = family.count == 1 ? .last : .failed
+        return false
     }
 
     func save() async -> Bool {

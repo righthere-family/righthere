@@ -370,6 +370,7 @@ enum L10n {
     static var familyParentKindCustom: String { String(localized: "family.parentKindCustom", bundle: bundle) }
     static var familyRemoveParent: String { String(localized: "family.removeParent", bundle: bundle) }
     static var familyRemoveAction: String { String(localized: "family.removeAction", bundle: bundle) }
+    static var familyRemoveFailed: String { String(localized: "family.removeFailed", bundle: bundle) }
     static var familyRemoveLast: String { String(localized: "family.removeLast", bundle: bundle) }
 
     static func windowHours(_ hours: Int) -> String {
