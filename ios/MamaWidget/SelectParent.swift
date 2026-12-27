@@ -28,7 +28,7 @@ struct ParentChoiceQuery: EntityQuery {
     }
 
     private func known() -> [ParentChoice] {
-        guard let snapshot = SharedStore.cachedSnapshot.flatMap(WidgetSnapshot.decode) else { return [] }
+        guard let snapshot = SharedStore.cachedSnapshot?.snapshot else { return [] }
         return snapshot.members.map { ParentChoice(id: $0.parent.id, name: $0.parent.displayName) }
     }
 }

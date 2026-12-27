@@ -53,6 +53,7 @@ enum L10n {
     static var statusBlockedHint: String { String(localized: "status.blockedHint", bundle: bundle) }
     static var statusArchived: String { String(localized: "status.archived", bundle: bundle) }
     static var statusArchivedHint: String { String(localized: "status.archivedHint", bundle: bundle) }
+    static var statusNoData: String { String(localized: "status.noData", bundle: bundle) }
 
     static func statusQuietSignal(kind: DayStatus.Signal.Kind, time: String) -> String {
         String(format: dynamic("status.quietSignal.\(kind.rawValue)"), time)

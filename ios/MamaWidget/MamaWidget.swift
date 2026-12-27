@@ -56,24 +56,37 @@ struct MamaEntry: TimelineEntry, Sendable {
 
 struct Provider: AppIntentTimelineProvider {
     func placeholder(in _: Context) -> MamaEntry {
-        MamaEntry(date: .now, snapshot: cached())
+        entries(SharedStore.cachedSnapshot, from: .now)[0]
     }
 
     func snapshot(for configuration: SelectParent, in _: Context) async -> MamaEntry {
-        MamaEntry(date: .now, snapshot: cached(), parentId: configuration.parent?.id)
+        entries(SharedStore.cachedSnapshot, from: .now, parentId: configuration.parent?.id)[0]
     }
 
     func timeline(for configuration: SelectParent, in _: Context) async -> Timeline<MamaEntry> {
-        let snapshot = await fetch() ?? cached()
-        let entry = MamaEntry(date: .now, snapshot: snapshot, parentId: configuration.parent?.id)
-        return Timeline(entries: [entry], policy: .after(Date.now.addingTimeInterval(20 * 60)))
+        let cached = await fetch() ?? SharedStore.cachedSnapshot
+        let now = Date.now
+        return Timeline(
+            entries: entries(cached, from: now, parentId: configuration.parent?.id),
+            policy: .after(now.addingTimeInterval(20 * 60))
+        )
     }
 
-    private func cached() -> WidgetSnapshot? {
-        SharedStore.cachedSnapshot.flatMap(WidgetSnapshot.decode)
+    private func entries(_ cached: CachedSnapshot?, from now: Date, parentId: String? = nil) -> [MamaEntry] {
+        guard let cached, let snapshot = cached.snapshot else {
+            return [MamaEntry(date: now, snapshot: nil, parentId: parentId)]
+        }
+        let moments = [now] + snapshot.changes(after: now, receivedAt: cached.receivedAt)
+        return moments.map { moment in
+            MamaEntry(
+                date: moment,
+                snapshot: snapshot.moved(to: moment, receivedAt: cached.receivedAt),
+                parentId: parentId
+            )
+        }
     }
 
-    private func fetch() async -> WidgetSnapshot? {
+    private func fetch() async -> CachedSnapshot? {
         let base = SharedStore.supabaseURL
         let key = SharedStore.supabaseAnonKey
         let token = SharedStore.familyToken
@@ -89,9 +102,10 @@ struct Provider: AppIntentTimelineProvider {
 
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
-              let snapshot = WidgetSnapshot.decode(data) else { return nil }
-        SharedStore.cachedSnapshot = data
-        return snapshot
+              WidgetSnapshot.decode(data) != nil else { return nil }
+        let cached = CachedSnapshot(data: data, receivedAt: .now)
+        SharedStore.cachedSnapshot = cached
+        return cached
     }
 }
 
@@ -145,12 +159,12 @@ struct MamaWidgetView: View {
                 .font(.system(size: compact ? 22 : 26, weight: .semibold, design: .serif))
                 .foregroundStyle(statusColor(member.status.state))
                 .minimumScaleFactor(0.6)
-                .lineLimit(1)
+                .lineLimit(compact && member.status.state == "no_data" ? 2 : 1)
                 .padding(.top, compact ? 3 : 4)
 
             secondLine(member)
 
-            Spacer(minLength: 6)
+            Spacer(minLength: compact ? 9 : 6)
 
             if let week = member.week, !week.isEmpty {
                 weekStrip(week)
@@ -236,11 +250,12 @@ struct MamaWidgetView: View {
         case "quiet": 1
         case "reminded": 2
         case "blocked": 3
-        case "waiting_parent": 4
-        case "still_morning": 5
-        case "ok": 6
-        case "paused": 7
-        default: 8
+        case "no_data": 4
+        case "waiting_parent": 5
+        case "still_morning": 6
+        case "ok": 7
+        case "paused": 8
+        default: 9
         }
     }
 
@@ -280,7 +295,7 @@ struct MamaWidgetView: View {
                     .foregroundStyle(palette.cherry)
                     .lineLimit(1)
             } else {
-                Text(detailLine())
+                Text(detailLine(member))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(palette.inkSecondary)
                     .lineLimit(1)
@@ -381,6 +396,7 @@ struct MamaWidgetView: View {
         case "blocked": localized("status.blocked")
         case "archived": localized("status.archived")
         case "waiting_parent": localized("waiting.title")
+        case "no_data": localized("status.noData")
         default: localized("status.stillMorning")
         }
     }
@@ -389,12 +405,17 @@ struct MamaWidgetView: View {
         switch state {
         case "ok": palette.leaf
         case "not_ok", "reminded", "blocked": palette.honey
+        case "no_data": palette.inkSecondary
         default: palette.ink
         }
     }
 
-    private func detailLine() -> String {
-        Date.now.formatted(.dateTime.day().month().locale(widgetLocale))
+    private func detailLine(_ member: WidgetSnapshot.Member) -> String {
+        var style = Date.FormatStyle.dateTime.day().month().locale(widgetLocale)
+        if let zone = TimeZone(identifier: member.parent.timezone) {
+            style.timeZone = zone
+        }
+        return entry.date.formatted(style)
     }
 
     private func timeText(_ member: WidgetSnapshot.Member) -> String {

@@ -19,6 +19,10 @@ struct TodayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if model.isRefreshFailed {
+                    refreshFailedCard
+                    Spacer().frame(height: 14)
+                }
                 switch model.stage {
                 case .loading:
                     loadingCard
@@ -88,6 +92,7 @@ struct TodayView: View {
             await model.load(using: dependencies.checkinService)
         }
         .task { await refreshPushState() }
+        .task(id: model.nextChange) { await loadAtNextChange() }
         .onChange(of: model.liveEpoch) { _, _ in
             router.familyEpoch += 1
         }
@@ -169,6 +174,41 @@ struct TodayView: View {
         .padding(.horizontal, 22)
         .background(Palette.card, in: .rect(cornerRadius: 24))
         .shadow(color: Palette.shade.opacity(0.05), radius: 16, y: 6)
+    }
+
+    private var refreshFailedCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "wifi.slash")
+                .font(.system(size: 15))
+                .foregroundStyle(Palette.inkSecondary)
+            Text(L10n.todayLoadFailed)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Palette.ink)
+                .lineSpacing(2)
+            Spacer(minLength: 8)
+            Button {
+                Task { await model.load(using: dependencies.checkinService) }
+            } label: {
+                Text(L10n.todayRetry)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.accent)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 13)
+        .background(Palette.card, in: .rect(cornerRadius: 18))
+        .shadow(color: Palette.shade.opacity(0.04), radius: 10, y: 4)
+    }
+
+    // MARK: - Day Change
+
+    private func loadAtNextChange() async {
+        guard let moment = model.nextChange else { return }
+        while moment > .now {
+            guard (try? await Task.sleep(for: .seconds(moment.timeIntervalSinceNow + 1))) != nil else { return }
+        }
+        Task { await model.load(using: dependencies.checkinService) }
     }
 
     // MARK: - Setup Card

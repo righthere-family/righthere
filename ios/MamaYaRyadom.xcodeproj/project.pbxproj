@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0012691F502946CC34354E4C /* MedsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F7E9D1F42A6F7246E7BBD64 /* MedsView.swift */; };
+		03AE743AEB23F70C61010866 /* DayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8CE069B93A386D64657476 /* DayState.swift */; };
 		048D453FA55F87CA93A8B7D5 /* DatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2200122AEB9965746672173D /* DatesView.swift */; };
 		084FEE15ED3C65BCFEABB5C8 /* SelectParent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 090F71B0B0914CD80067E142 /* SelectParent.swift */; };
 		096E984AC856F36DD13F02B3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416A5EE92483E51C84BCC2DB /* WidgetSnapshot.swift */; };
@@ -24,6 +25,7 @@
 		3C7466334E74E4A14FD4D585 /* TodaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9730C108962B55E4FCD5F2D /* TodaySnapshot.swift */; };
 		417CFC02A0096AC8101B8814 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */; };
 		41ADC14854D2E4EDB70CE5E4 /* FamilyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F3486DD1902217102394B3 /* FamilyView.swift */; };
+		47DA36F0FCB667A207082110 /* ParentDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8AAC42C4730DFAE27EB5E6 /* ParentDay.swift */; };
 		4A9BE560955F0F2EB1AB8E38 /* MedsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE236D13BAC15D3FDB680C1 /* MedsViewModel.swift */; };
 		4B4894534F8D209E39AD5467 /* AppleAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EA0A06A097056AC227EF99C /* AppleAccount.swift */; };
 		4D88CF1682E3E5C2D520C294 /* MamaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA356F53BE74C9BED1621A69 /* MamaApp.swift */; };
@@ -46,7 +48,9 @@
 		7E56A3EC3471761AA3E9F599 /* RootToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9D0B02CD8A4C9B47BE8A33D /* RootToolbar.swift */; };
 		7EF942A99C33E9E72670457F /* DayDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2310D6B2340FA74B3ED74814 /* DayDetailView.swift */; };
 		80F1341E12AE431E88D955BF /* UnreadMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6B6DF284B789C7D6911AF7 /* UnreadMessages.swift */; };
+		8A024E49E405953D627AE4A8 /* DayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8CE069B93A386D64657476 /* DayState.swift */; };
 		8C344D3009402A1CBFA059A3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416A5EE92483E51C84BCC2DB /* WidgetSnapshot.swift */; };
+		8D5B6BCA9C680F3CC710653B /* CachedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20749A501B7AEEB38BB1331E /* CachedSnapshot.swift */; };
 		8D6DF5B8049D00A8AB268518 /* TodayStatusCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1768F0AA02C3B2CC43E3C97 /* TodayStatusCardView.swift */; };
 		8DF2CC3197013D92784967FE /* MamaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A08A4131D8EE62C6964B741 /* MamaWidget.swift */; };
 		8E898DF7F002002C16AEC0A5 /* StreakBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80E3766483DF3C73821DFDD /* StreakBadge.swift */; };
@@ -66,6 +70,7 @@
 		CD345B0F7A858DCB15DC1F89 /* TrendsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94756D12D477A0E55080B86C /* TrendsCard.swift */; };
 		CE0A5BC3C4F363FF1A9F87E4 /* PurchaseModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18F86E5BD889D6AF7A50A82 /* PurchaseModel.swift */; };
 		CEB934F0E336ADD5FE0394AE /* TodayCardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71FDC64E4DD96C85398409CD /* TodayCardState.swift */; };
+		CEC2410166237792C3007999 /* ParentDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8AAC42C4730DFAE27EB5E6 /* ParentDay.swift */; };
 		CF258857D90DD60649DFA8C8 /* SupabaseHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 699FE68E85C51AFD930C5F2A /* SupabaseHub.swift */; };
 		D154650C3320FC33BA6A7E1A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E573EAA76E7B222766F5F7FB /* Localizable.xcstrings */; };
 		D51954B4381BC243097DF42D /* PaywallGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D4AB531BB57758A39E80BE /* PaywallGate.swift */; };
@@ -78,6 +83,7 @@
 		E8827C6FCA4FC3127CD1CD73 /* BrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E83B75C7818E30B09DAD20 /* BrandMark.swift */; };
 		ED41FFED19741DABD4137158 /* CityOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66305C2172CCBD187DDD8D18 /* CityOption.swift */; };
 		F1E49E4787A09C6D669432D5 /* StoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D8FF765226562C66D6684F /* StoriesView.swift */; };
+		F1EAC0A8C2C0C014A9DBCF1C /* CachedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20749A501B7AEEB38BB1331E /* CachedSnapshot.swift */; };
 		F2B005A6641C1AEE9915BB22 /* CitySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F38F284CC0AAA7991AA053 /* CitySearch.swift */; };
 		F98F44FCE54FA06DFB08E71F /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF88224AA4C6C8646985D85C /* L10n.swift */; };
 		FF1A91C0522D3755E4279A9E /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = D2D66D3F28A2316CAEF6100C /* LaunchScreen.storyboard */; };
@@ -116,6 +122,7 @@
 		14402772628D15E9F8320DC6 /* PostcardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostcardView.swift; sourceTree = "<group>"; };
 		1767154C5F92700149AE7E48 /* DayStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayStatus.swift; sourceTree = "<group>"; };
 		1D8A0D148946DC646885807A /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		20749A501B7AEEB38BB1331E /* CachedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedSnapshot.swift; sourceTree = "<group>"; };
 		21C7B648125246F51D8A3738 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		2200122AEB9965746672173D /* DatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatesView.swift; sourceTree = "<group>"; };
 		2310D6B2340FA74B3ED74814 /* DayDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDetailView.swift; sourceTree = "<group>"; };
@@ -164,6 +171,8 @@
 		B9730C108962B55E4FCD5F2D /* TodaySnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaySnapshot.swift; sourceTree = "<group>"; };
 		BA514D869C3CC4DCAE4062EB /* Skeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Skeleton.swift; sourceTree = "<group>"; };
 		BA7103D5D3582F868E1F9E54 /* HistoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryViewModel.swift; sourceTree = "<group>"; };
+		BB8AAC42C4730DFAE27EB5E6 /* ParentDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentDay.swift; sourceTree = "<group>"; };
+		BB8CE069B93A386D64657476 /* DayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayState.swift; sourceTree = "<group>"; };
 		BBC5E9F6DD4DFA8F2E433F6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BF88224AA4C6C8646985D85C /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		C114B641F312A9A59EC73ABE /* HistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryService.swift; sourceTree = "<group>"; };
@@ -460,8 +469,11 @@
 			isa = PBXGroup;
 			children = (
 				04E83B75C7818E30B09DAD20 /* BrandMark.swift */,
+				20749A501B7AEEB38BB1331E /* CachedSnapshot.swift */,
+				BB8CE069B93A386D64657476 /* DayState.swift */,
 				DCE5165E58B2BB70BD8E5DB6 /* InfoPlist.xcstrings */,
 				E573EAA76E7B222766F5F7FB /* Localizable.xcstrings */,
+				BB8AAC42C4730DFAE27EB5E6 /* ParentDay.swift */,
 				EAE3EE7F1D8F0345414256AF /* SharedStore.swift */,
 				416A5EE92483E51C84BCC2DB /* WidgetSnapshot.swift */,
 			);
@@ -584,7 +596,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				C4D8B6ECB2F49B9060C7E182 /* BrandMark.swift in Sources */,
+				F1EAC0A8C2C0C014A9DBCF1C /* CachedSnapshot.swift in Sources */,
+				8A024E49E405953D627AE4A8 /* DayState.swift in Sources */,
 				8DF2CC3197013D92784967FE /* MamaWidget.swift in Sources */,
+				CEC2410166237792C3007999 /* ParentDay.swift in Sources */,
 				084FEE15ED3C65BCFEABB5C8 /* SelectParent.swift in Sources */,
 				6CD2751365B1E3F3D6A468A0 /* SharedStore.swift in Sources */,
 				096E984AC856F36DD13F02B3 /* WidgetSnapshot.swift in Sources */,
@@ -601,6 +616,7 @@
 				D7D0D045630E7B5DD50AFD71 /* AppRouter.swift in Sources */,
 				4B4894534F8D209E39AD5467 /* AppleAccount.swift in Sources */,
 				E8827C6FCA4FC3127CD1CD73 /* BrandMark.swift in Sources */,
+				8D5B6BCA9C680F3CC710653B /* CachedSnapshot.swift in Sources */,
 				782CCC1424515F9CBF3AFBBB /* CheckIn.swift in Sources */,
 				5E3D5EB22F816FAB9CB0BC74 /* CheckinService.swift in Sources */,
 				5B3197E5ED3CFEFF32494DD5 /* CityMatchRow.swift in Sources */,
@@ -610,6 +626,7 @@
 				048D453FA55F87CA93A8B7D5 /* DatesView.swift in Sources */,
 				7EF942A99C33E9E72670457F /* DayDetailView.swift in Sources */,
 				28A92090F8052A201E4E83F0 /* DayRecord.swift in Sources */,
+				03AE743AEB23F70C61010866 /* DayState.swift in Sources */,
 				93FE2E15D58CBD3D512B160A /* DayStatus.swift in Sources */,
 				DF11D0A0D8D574642219F5C1 /* DoctorReport.swift in Sources */,
 				169E7FDED0090D0C114E9BD7 /* FamilyAPI.swift in Sources */,
@@ -630,6 +647,7 @@
 				9F55B475DFAE060752C9693C /* OnboardingView.swift in Sources */,
 				A7C29ABAA1C6FB57D530254B /* Palette.swift in Sources */,
 				A7310FE2CD1B130D4414D591 /* Parent.swift in Sources */,
+				47DA36F0FCB667A207082110 /* ParentDay.swift in Sources */,
 				8FF2CE730219244EEE5DBD45 /* ParentEditView.swift in Sources */,
 				D51954B4381BC243097DF42D /* PaywallGate.swift in Sources */,
 				AB917C0A34C2F9F5212E4760 /* PaywallView.swift in Sources */,

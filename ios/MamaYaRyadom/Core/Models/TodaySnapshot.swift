@@ -30,6 +30,7 @@ struct TodaySnapshot: Sendable {
     var reached: Reached?
     var myName: String?
     var upcomingDate: UpcomingDate?
+    var day: ParentDay?
     var others: [TodaySnapshot] = []
 
     var everyone: [TodaySnapshot] {
@@ -39,6 +40,18 @@ struct TodaySnapshot: Sendable {
     func withOthers(_ others: [TodaySnapshot]) -> TodaySnapshot {
         var copy = self
         copy.others = others
+        return copy
+    }
+
+    func moved(to now: Date) -> TodaySnapshot {
+        guard let day else { return self }
+        var copy = self
+        copy.status = status.moved(by: day, to: now)
+        if day.daysPassed(at: now) > 0 {
+            copy.medsTaken = 0
+            copy.evening = nil
+            copy.reached = nil
+        }
         return copy
     }
 }

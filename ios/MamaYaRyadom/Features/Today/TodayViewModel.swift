@@ -31,6 +31,8 @@ final class TodayViewModel {
     private(set) var others: [TodaySnapshot] = []
     private(set) var weeks: [UUID: [WeekDayResult]] = [:]
     private(set) var liveEpoch = 0
+    private(set) var now = Date.now
+    private(set) var isRefreshFailed = false
     private(set) var isCreatingFamily = false
     private(set) var setupError = false
 
@@ -44,6 +46,8 @@ final class TodayViewModel {
 
     let citySearch = CitySearch()
 
+    private var day: ParentDay?
+
     var citySuggestions: [CitySearch.Match] {
         guard selectedCity == nil else { return [] }
         return citySearch.matches
@@ -51,54 +55,41 @@ final class TodayViewModel {
     
     private static let calendar = Calendar(identifier: .gregorian)
     
-    var cardState: TodayCardState {
-        cardState(
-            for: parent,
-            status: status,
-            streak: streak,
-            medsTaken: medicationsTaken,
-            medsTotal: medicationsTotal,
-            evening: evening,
-            reached: reached
-        )
-    }
-
     var cards: [TodayCardState] {
-        [cardState] + others.map { member in
-            var card = cardState(
-                for: member.parent,
-                status: member.status,
-                streak: member.streak,
-                medsTaken: member.medsTaken,
-                medsTotal: member.medsTotal,
-                evening: member.evening,
-                reached: member.reached
-            )
-            card.isWaiting = member.isWaitingParent
-            card.inviteCode = member.inviteCode
-            return card
-        }
+        members.map(card)
     }
 
     var parents: [Parent] {
         [parent] + others.map(\.parent)
     }
 
-    private func cardState(
-        for parent: Parent,
-        status: DayStatus,
-        streak: Int,
-        medsTaken: Int,
-        medsTotal: Int,
-        evening: TodaySnapshot.Evening?,
-        reached: TodaySnapshot.Reached?
-    ) -> TodayCardState {
+    var nextChange: Date? {
+        members.compactMap { $0.day?.changes(after: now).first }.min()
+    }
+
+    private var members: [TodaySnapshot] {
+        let first = TodaySnapshot(
+            parent: parent,
+            status: status,
+            streak: streak,
+            medsTaken: medicationsTaken,
+            medsTotal: medicationsTotal,
+            evening: evening,
+            reached: reached,
+            day: day
+        )
+        return ([first] + others).map { $0.moved(to: now) }
+    }
+
+    private func card(for member: TodaySnapshot) -> TodayCardState {
+        let parent = member.parent
         var calendar = TodayViewModel.calendar
         calendar.timeZone = TimeZone(identifier: parent.timezone) ?? calendar.timeZone
         calendar.locale = L10n.locale
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: now)
         let symbols = calendar.shortStandaloneWeekdaySymbols
-        let loaded = (weeks[parent.id] ?? []).suffix(7)
+        let marks = Array((weeks[parent.id] ?? []).suffix(7))
+        let loaded = member.day?.week(marks, at: now, pending: .pending, unknown: .blank) ?? marks
         let results = Array(repeating: WeekDayResult.blank, count: loaded.isEmpty ? 0 : 7 - loaded.count) + loaded
         let weekdays = zip(0..<7, results).compactMap { offset, result -> TodayCardState.WeekDay? in
             guard let date = calendar.date(byAdding: .day, value: offset - 6, to: today) else {
@@ -112,18 +103,20 @@ final class TodayViewModel {
             )
         }
 
-        let medicationsInfo = TodayCardState.MedicationsInfo(taken: medsTaken, total: medsTotal)
+        let medicationsInfo = TodayCardState.MedicationsInfo(taken: member.medsTaken, total: member.medsTotal)
 
         return TodayCardState(id: parent.id,
                               name: parent.displayName,
                               city: parent.cityName,
                               timezone: parent.timezone,
-                              status: status,
-                              streak: streak,
+                              status: member.status,
+                              streak: member.streak,
                               weekdays: weekdays,
                               medicationsInfo: medicationsInfo,
-                              eveningIsOk: evening?.isOk,
-                              reached: reached,
+                              eveningIsOk: member.evening?.isOk,
+                              reached: member.reached,
+                              isWaiting: member.isWaitingParent,
+                              inviteCode: member.inviteCode,
                               kind: parent.kind)
     }
 
@@ -147,6 +140,7 @@ final class TodayViewModel {
     // MARK: Loading
 
     private var socketToken = ""
+    private var loadAttempt = 0
 
     func load(using service: any CheckinService) async {
         #if DEBUG
@@ -155,12 +149,16 @@ final class TodayViewModel {
             return
         }
         #endif
+        now = .now
+        loadAttempt += 1
+        let attempt = loadAttempt
         if !AppConfig.hasFamily,
            let restored = try? await FamilyAPI().myFamilyToken() {
             AppConfig.storeFamilyToken(restored)
         }
         guard AppConfig.hasFamily else {
             stage = .setup
+            isRefreshFailed = false
             return
         }
         if socketToken != AppConfig.familyToken {
@@ -173,6 +171,7 @@ final class TodayViewModel {
         }
         do {
             let snapshot = try await service.todaySnapshot()
+            isRefreshFailed = false
             if snapshot.isWaitingParent {
                 parent = snapshot.parent
                 stage = .waiting(inviteCode: snapshot.inviteCode)
@@ -194,6 +193,8 @@ final class TodayViewModel {
                 }
                 return collected
             }
+            now = .now
+            day = snapshot.day
             parent = snapshot.parent
             stage = .ready
             status = snapshot.status
@@ -209,10 +210,17 @@ final class TodayViewModel {
             week = loadedWeeks[snapshot.parent.id] ?? week
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
-            if stage == .loading {
-                stage = .failed
+            guard !isCancellation(error) else { return }
+            switch stage {
+            case .loading: stage = .failed
+            case .waiting, .ready: isRefreshFailed = isRefreshFailed || attempt == loadAttempt
+            case .failed, .setup: break
             }
         }
+    }
+
+    private func isCancellation(_ error: any Error) -> Bool {
+        Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
     // MARK: Family Creation

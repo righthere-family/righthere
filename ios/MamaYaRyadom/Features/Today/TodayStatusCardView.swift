@@ -124,6 +124,8 @@ struct TodayStatusCardView: View {
             case .archived:
                 statusTitle(L10n.statusArchived, color: Palette.inkSecondary)
                 hint(L10n.statusArchivedHint)
+            case .noData:
+                statusTitle(L10n.statusNoData, color: Palette.inkSecondary)
             }
         }
     }

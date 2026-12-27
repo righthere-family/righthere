@@ -23,8 +23,9 @@ struct FamilyAPI: Sendable {
         guard let payload = try decoder.decode(SnapshotPayload?.self, from: response.data) else {
             throw FamilyAPIError.unknownFamily
         }
-        SharedStore.cachedSnapshot = response.data
-        return payload.model
+        let receivedAt = Date.now
+        SharedStore.cachedSnapshot = CachedSnapshot(data: response.data, receivedAt: receivedAt)
+        return payload.model(receivedAt: receivedAt)
     }
 
     func month(year: Int, month: Int, parentId: UUID? = nil) async throws -> MonthPayload {
@@ -829,6 +830,7 @@ struct SnapshotPayload: Decodable {
     let reached: ReachedPayload?
     let me: MePayload?
     let upcomingDate: UpcomingDatePayload?
+    let week: [WidgetSnapshot.WeekDay]?
 
     struct ReachedPayload: Decodable {
         let name: String
@@ -903,9 +905,9 @@ struct MonthPayload: Decodable {
 // MARK: - Mapping
 
 extension SnapshotPayload {
-    var model: TodaySnapshot {
-        let others = (parents ?? []).dropFirst().map(\.selfModel)
-        var model = selfModel.withOthers(others)
+    func model(receivedAt: Date) -> TodaySnapshot {
+        let others = (parents ?? []).dropFirst().map { $0.selfModel(receivedAt: receivedAt) }
+        var model = selfModel(receivedAt: receivedAt).withOthers(others)
         model.myName = me?.name
         if let upcomingDate {
             model.upcomingDate = TodaySnapshot.UpcomingDate(
@@ -926,7 +928,7 @@ extension SnapshotPayload {
         return TodaySnapshot.Evening(isOk: evening.status == "ok", at: evening.at)
     }
 
-    private var selfModel: TodaySnapshot {
+    private func selfModel(receivedAt: Date) -> TodaySnapshot {
         TodaySnapshot(
             parent: parentModel,
             status: statusModel,
@@ -936,7 +938,22 @@ extension SnapshotPayload {
             medsTaken: meds?.taken ?? 0,
             medsTotal: meds?.total ?? 0,
             evening: eveningModel,
-            reached: reachedModel
+            reached: reachedModel,
+            day: dayModel(receivedAt: receivedAt)
+        )
+    }
+
+    private func dayModel(receivedAt: Date) -> ParentDay {
+        ParentDay(
+            state: status.state,
+            botState: parent.botState,
+            timezone: parent.timezone,
+            checkinTime: parent.checkinTime,
+            windowMinutes: parent.windowMin,
+            deadline: status.deadline,
+            pausedUntil: status.until ?? parent.pausedUntil,
+            lastDay: week?.last?.date,
+            receivedAt: receivedAt
         )
     }
 

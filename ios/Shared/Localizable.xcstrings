@@ -6530,6 +6530,23 @@
         }
       }
     },
+    "status.noData" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fresh data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет свежих данных"
+          }
+        }
+      }
+    },
     "status.notOk.callMe" : {
       "extractionState" : "manual",
       "localizations" : {

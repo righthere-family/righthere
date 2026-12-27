@@ -24,9 +24,19 @@ enum SharedStore {
         set { defaults?.set(newValue, forKey: "familyToken") }
     }
 
-    static var cachedSnapshot: Data? {
-        get { defaults?.data(forKey: "cachedSnapshot") }
-        set { defaults?.set(newValue, forKey: "cachedSnapshot") }
+    static var cachedSnapshot: CachedSnapshot? {
+        get {
+            if let stored = defaults?.dictionary(forKey: "cachedSnapshot"), let data = stored["data"] as? Data {
+                return CachedSnapshot(data: data, receivedAt: stored["receivedAt"] as? Date)
+            }
+            return defaults?.data(forKey: "cachedSnapshot").map { CachedSnapshot(data: $0, receivedAt: nil) }
+        }
+        set {
+            var stored: [String: Any] = [:]
+            stored["data"] = newValue?.data
+            stored["receivedAt"] = newValue?.receivedAt
+            defaults?.set(stored.isEmpty ? nil : stored, forKey: "cachedSnapshot")
+        }
     }
 
     static var appLanguage: String {

@@ -11,6 +11,23 @@ enum DayStatus: Equatable, Sendable {
     case paused(until: Date, reason: String?)
     case blocked
     case archived
+    case noData
+}
+
+// MARK: - Moment
+
+extension DayStatus {
+    func moved(by day: ParentDay, to now: Date) -> DayStatus {
+        let state = day.state(at: now)
+        guard state != day.state || day.daysPassed(at: now) > 0 else { return self }
+        return switch state {
+        case .stillMorning: .stillMorning(usualBy: day.checkin(at: now))
+        case .paused: day.pausedUntil.map { .paused(until: $0, reason: nil) } ?? self
+        case .blocked: .blocked
+        case .noData: .noData
+        case .ok, .notOk, .quiet, .reminded, .archived, .waitingParent: self
+        }
+    }
 }
 
 // MARK: - Signal
