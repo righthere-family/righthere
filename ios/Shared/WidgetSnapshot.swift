@@ -7,7 +7,6 @@ struct WidgetSnapshot: Decodable, Sendable {
     let status: StatusInfo
     let streak: Int
     let week: [WeekDay]?
-    // The whole family rides along; the top level only repeats the first one.
     let parents: [Member]?
 
     struct Member: Decodable, Sendable {
@@ -17,8 +16,6 @@ struct WidgetSnapshot: Decodable, Sendable {
         let week: [WeekDay]?
     }
 
-    // The top level repeats the first parent, so a family of one still reads
-    // as a list of one.
     var members: [Member] {
         parents ?? [Member(parent: parent, status: status, streak: streak, week: week)]
     }

@@ -50,8 +50,6 @@ final class HistoryViewModel {
             selectedParentId = parents.first?.id
         }
         parent = parents.first { $0.id == selectedParentId } ?? snapshot.parent
-        // Siblings read the shared family entitlement, not their own StoreKit:
-        // the owner's Family plan is what unlocks them.
         isSibling = (try? await FamilyAPI().myRole()) == "sibling"
         familyHasPlan = (try? await FamilyAPI().familyEntitlement()) != nil
     }
@@ -79,8 +77,6 @@ final class HistoryViewModel {
         )
     }
 
-    // Trends belong to one parent like the calendar does; both are fetched
-    // together so the card never shows the previous parent's numbers.
     func select(_ member: Parent, using service: any HistoryService, reloadingTrends: Bool) async {
         guard selectedParentId != member.id else { return }
         selectedParentId = member.id

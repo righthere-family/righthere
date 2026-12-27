@@ -103,15 +103,9 @@ final class StoriesViewModel {
             return
         }
         guard let fileId = story.voiceFileId else { return }
-        // The link is signed and short-lived, so it is fetched per play rather
-        // than cached: a stale one would fail silently mid-tap.
         guard let url = try? await FamilyAPI().voicePlaybackURL(fileId: fileId) else { return }
         let item = AVPlayerItem(url: url)
         player = AVPlayer(playerItem: item)
-        // Without this the row keeps showing "stop" after the note has played
-        // out, and the next tap only clears the stale state instead of
-        // replaying. The same observer is what surfaces a failed load, which
-        // Ogg/Opus notes currently always are.
         endObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime,
             object: item,

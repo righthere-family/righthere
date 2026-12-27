@@ -4,8 +4,6 @@ import SwiftUI
 
 // MARK: - Widget Locale
 
-// The widget renders in its own process; the app's language choice arrives
-// through the shared app group. Empty means "follow the system".
 private var widgetBundle: Bundle {
     let lang = SharedStore.appLanguage
     guard !lang.isEmpty,
@@ -51,7 +49,6 @@ private struct WidgetPalette {
 struct MamaEntry: TimelineEntry, Sendable {
     let date: Date
     let snapshot: WidgetSnapshot?
-    // Empty means the widget is about the family, not one person.
     var parentId: String?
 }
 
@@ -105,8 +102,6 @@ struct MamaWidgetView: View {
     @Environment(\.colorScheme) private var scheme
     var entry: MamaEntry
 
-    // The app pins its own appearance, so the widget follows that choice and
-    // falls back to the system only when the app follows it too.
     private var palette: WidgetPalette { WidgetPalette(dark: isDark) }
 
     private var isDark: Bool {
@@ -122,8 +117,6 @@ struct MamaWidgetView: View {
         Group {
             if let snapshot = entry.snapshot {
                 let members = snapshot.members
-                // No one picked and room to spare: the widget is about the
-                // family. Pick a parent and it becomes about them.
                 if !compact, entry.parentId == nil, members.count > 1 {
                     family(members)
                 } else {
@@ -171,8 +164,6 @@ struct MamaWidgetView: View {
 
     // MARK: - Family
 
-    // With several parents the medium widget answers "is everyone fine?", so
-    // it lists them all, whoever needs attention first.
     private func family(_ members: [WidgetSnapshot.Member]) -> some View {
         let ordered = members.sorted { rank($0.status.state) < rank($1.status.state) }
         let shown = Array(ordered.prefix(3))
@@ -239,7 +230,6 @@ struct MamaWidgetView: View {
         return statusWord(member.status.state)
     }
 
-    // Trouble first, calm last: the row order is the answer to one glance.
     private func rank(_ state: String) -> Int {
         switch state {
         case "not_ok": 0

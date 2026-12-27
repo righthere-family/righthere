@@ -15,8 +15,6 @@ enum DayStatus: Equatable, Sendable {
 
 // MARK: - Signal
 
-// A sign of life on a morning without the button: a message, a voice note,
-// a photo, or a medication marked as taken.
 extension DayStatus {
     struct Signal: Equatable, Sendable {
         enum Kind: String, Sendable {

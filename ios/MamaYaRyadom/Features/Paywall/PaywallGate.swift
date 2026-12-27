@@ -2,8 +2,6 @@ import SwiftUI
 
 // MARK: - Paywall Sheet
 
-// Gates present the paywall as a sheet at the exact moment someone runs into
-// a limit: the paywall answers a question they just asked, it never ambushes.
 struct PaywallSheet: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -22,8 +20,6 @@ struct PaywallSheet: View {
 
 // MARK: - Premium Hint Card
 
-// Shown in place of the action that crossed the free limit. Warm, one line of
-// why, one honey link — never a wall.
 struct PremiumHintCard: View {
     let title: String
     let hint: String

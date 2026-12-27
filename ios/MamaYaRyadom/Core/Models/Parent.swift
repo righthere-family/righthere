@@ -13,7 +13,6 @@ struct Parent: Identifiable, Codable, Hashable, Sendable {
     var checkinTime: String
     var windowMinutes: Int
     var eveningTime: String?
-    // The language the bot speaks to this parent: "ru" or "en".
     var botLanguage: String
     var reminders: Reminders = .on
 
@@ -23,8 +22,6 @@ struct Parent: Identifiable, Codable, Hashable, Sendable {
         case custom
     }
 
-    // Whether the bot writes to this parent at all: paused for a while by
-    // either side, or switched off by the family for good.
     enum Reminders: Codable, Hashable, Sendable {
         case on
         case paused(until: Date)

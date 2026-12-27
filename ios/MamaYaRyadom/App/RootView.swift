@@ -39,8 +39,6 @@ struct RootView: View {
                         .zIndex(1)
                 }
             }
-            // L10n resolves lazily against the selected bundle; rebuilding the
-            // tree on change is what makes the switch instant.
             .id(appLanguage)
             .offset(y: isLaunching ? 12 : 0)
             .animation(.easeOut(duration: 0.5), value: isLaunching)
@@ -56,12 +54,8 @@ struct RootView: View {
             WidgetCenter.shared.reloadAllTimelines()
         }
         .onChange(of: appLanguage) { _, newValue in
-            // The widget lives in another process: hand it the choice through
-            // the app group and ask it to redraw in the new language.
             SharedStore.appLanguage = newValue
             WidgetCenter.shared.reloadAllTimelines()
-            // The server pushes in the language registered with the token, so
-            // a language switch re-registers it.
             Task { await PushRegistrar.requestAndRegister() }
         }
         .onOpenURL { url in
@@ -71,10 +65,6 @@ struct RootView: View {
             AppConfig.storeFamilyToken(token)
             onboardingDone = true
         }
-        // A family has just appeared on this phone, whether created, joined
-        // by link or restored. The screens pick it up first, and then comes
-        // the question about notifications; left to the next launch or
-        // language switch, that dialog turned up after some unrelated tap.
         .onChange(of: familyToken) { _, token in
             guard !token.isEmpty else { return }
             Task {
@@ -109,8 +99,6 @@ struct RootView: View {
                         router.familyPath = NavigationPath()
                     }
                 case "INVITE", "SERVICE":
-                    // A service push with a parent attached is about that
-                    // parent's connection; without one it is house news.
                     if let parentId, let id = UUID(uuidString: parentId) {
                         router.tab = .family
                         router.familyPath = NavigationPath([Route.parentProfile(id)])
@@ -164,8 +152,6 @@ struct RootView: View {
             .badge(router.unreadMessages)
             .tag(AppTab.family)
         }
-        // Permission is asked here, past onboarding, when a family exists —
-        // the first thing the app says must never be a system dialog.
         .task {
             if SharedStore.appTheme != appTheme {
                 SharedStore.appTheme = appTheme

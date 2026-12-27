@@ -5,8 +5,6 @@ import SwiftUI
 
 struct PostcardView: View {
     let parent: Parent
-    // Set when the postcard answers a message: the bot then sends it as a
-    // Telegram reply, quoting what the parent wrote.
     var replyTo: ParentMessage?
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
@@ -156,9 +154,6 @@ struct PostcardView: View {
                 Spacer()
             }
         } else {
-            // Photos are free: the postcard is a retention ritual, not premium
-            // merchandise — a direct Telegram message replaces the channel, so
-            // nobody would pay for it, but nothing replaces the moment.
             PhotosPicker(selection: $pickedPhoto, matching: .images) {
                 Label(L10n.postcardAddPhoto, systemImage: "photo")
                     .font(.system(size: 14, weight: .medium))
@@ -186,8 +181,6 @@ struct PostcardView: View {
 @MainActor
 final class PostcardViewModel {
     var body = ""
-    // A postcard is signed with the sender's name. A device that joined by
-    // link has none until it is asked here, once.
     var authorName = ""
     private(set) var needsName = false
     private(set) var isSending = false
@@ -207,8 +200,6 @@ final class PostcardViewModel {
     func attach(_ item: PhotosPickerItem) async {
         guard let data = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: data) else { return }
-        // Telegram photos cap around 10MB; 1600pt at 0.75 stays far below and
-        // looks fine on any phone.
         let resized = image.resized(maxDimension: 1600)
         attachedImage = resized
         attachedData = resized.jpegData(compressionQuality: 0.75)
@@ -264,7 +255,6 @@ private extension UIImage {
         let scale = maxDimension / largest
         let target = CGSize(width: size.width * scale, height: size.height * scale)
         let format = UIGraphicsImageRendererFormat.default()
-        // Pixels, not points: the default screen scale would triple the size.
         format.scale = 1
         return UIGraphicsImageRenderer(size: target, format: format).image { _ in
             draw(in: CGRect(origin: .zero, size: target))

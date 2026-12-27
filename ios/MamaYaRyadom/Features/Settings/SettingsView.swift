@@ -3,9 +3,6 @@ import SwiftUI
 
 // MARK: - Settings
 
-// Everything that is about this device and this account, not about the
-// family: subscription, language, policy, and the account-deletion door
-// App Review requires (guideline 5.1.1(v)).
 struct SettingsView: View {
     @Environment(AppRouter.self) private var router
     @AppStorage("appLanguage") private var appLanguage = ""
@@ -69,8 +66,6 @@ struct SettingsView: View {
 
     // MARK: - Rows
 
-    // The name a parent sees under a postcard. A device that joined by link
-    // starts without one.
     private var nameRow: some View {
         row(L10n.settingsMyName) {
             TextField(L10n.postcardSignaturePlaceholder, text: $myName)
@@ -87,10 +82,6 @@ struct SettingsView: View {
 
     // MARK: - Account
 
-    // An Apple ID tied to the anonymous account is what brings the family
-    // back on a new phone without asking a parent for the link. Until the
-    // server has answered, the row offers nothing: a link button shown to an
-    // account that is already linked reads as if the link had been lost.
     private var accountRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
@@ -176,8 +167,6 @@ struct SettingsView: View {
         .buttonStyle(.plain)
     }
 
-    // Names of the languages stay in their own tongue on purpose: the switch
-    // must be findable when the app speaks a language you do not read.
     private var languageRow: some View {
         Menu {
             Button(L10n.familyLanguageSystem) { appLanguage = "" }

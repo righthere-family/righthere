@@ -76,8 +76,6 @@ final class CitySearch: NSObject, MKLocalSearchCompleterDelegate {
 
     // MARK: - MKLocalSearchCompleterDelegate
 
-    // MKLocalSearchCompleter documents that delegate methods arrive on the
-    // main queue, which makes assumeIsolated the honest bridge into MainActor.
     nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
         nonisolated(unsafe) let results = completer.results
         MainActor.assumeIsolated {

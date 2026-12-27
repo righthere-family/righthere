@@ -108,7 +108,6 @@ struct ParentEditView: View {
                 }
                 .padding(.top, 22)
 
-                // Language names stay in their own tongue, like the app switch.
                 FormUnderlineValue(
                     label: L10n.formBotLanguage,
                     value: model.botLang == "en" ? "English" : "Русский"
@@ -173,8 +172,6 @@ struct ParentEditView: View {
 
     // MARK: - Reminders
 
-    // The bot's voice is switched here, not on save: a pause is a decision
-    // made in the moment, and the bot tells mom about it within a minute.
     private var remindersRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             FormUnderlineValue(label: L10n.remindersLabel, value: model.remindersValue) {
@@ -208,8 +205,6 @@ struct ParentEditView: View {
 
     // MARK: - Medications
 
-    // The profile is where a parent's setup lives, so medications are always
-    // reachable from here, even before the first one exists.
     @ViewBuilder
     private var medsRow: some View {
         if let parentId, !model.isWaiting, model.reminders != .off {
@@ -444,7 +439,6 @@ final class ParentEditViewModel {
         self.service = service
         guard let snapshot = try? await service.todaySnapshot() else { return }
         let member = snapshot.everyone.first { $0.parent.id == parentId } ?? snapshot
-        // The last parent cannot be removed, so the button never appears for them.
         canRemove = snapshot.everyone.count > 1
         isWaiting = member.isWaitingParent
         inviteCode = member.inviteCode
@@ -475,8 +469,6 @@ final class ParentEditViewModel {
         }
     }
 
-    // Days are counted on the parent's calendar; the result is a UTC midnight
-    // that formats as the plain date the server expects.
     func pause(days: Int) async {
         guard let parentId else { return }
         var calendar = Calendar(identifier: .gregorian)
@@ -546,8 +538,6 @@ final class ParentEditViewModel {
     }
 
     func pickEvening(_ time: String?, premium: Bool) {
-        // Turning the evening question ON is the premium act; turning it off
-        // must always work.
         if time != nil && !premium {
             wantsPaywall = true
             return

@@ -169,9 +169,6 @@ struct FamilyAPI: Sendable {
         return (try? JSONDecoder().decode(Reply.self, from: body).ok) ?? false
     }
 
-    // Without permission there is no token to send, and the server would go
-    // on trusting the last one it had. Telling it is what keeps an alarm
-    // from being counted as delivered to a phone that will not show it.
     func setPushDenied() async {
         guard AppConfig.hasFamily else { return }
         await ensureSession()
@@ -290,11 +287,6 @@ struct FamilyAPI: Sendable {
     }
 
     func uploadPostcardPhoto(_ data: Data) async throws -> String {
-        // The worker keeps the photo in KV and hands back a key; it never
-        // reaches the database. Base64 through PostgREST stays as the fallback
-        // because it is the one transport that has never failed this app —
-        // the worker route has stalled from the simulator's network stack
-        // before — and the server reads either kind of key on delivery.
         if let key = try? await uploadPhotoToWorker(data) {
             return key
         }
@@ -319,18 +311,10 @@ struct FamilyAPI: Sendable {
         guard let endpoint = URL(string: "\(AppConfig.joinBaseURL)/postcard-photo") else {
             throw FamilyAPIError.notConfigured
         }
-        // The fallback below exists because this route has stalled before, and a
-        // stall costs the default 60 seconds of spinner before it starts. Ten
-        // is long enough for a slow upload on mobile data and short enough that
-        // the fallback is a hiccup rather than a wait.
         var request = URLRequest(url: endpoint, timeoutInterval: 10)
         request.httpMethod = "POST"
         request.setValue(AppConfig.familyToken, forHTTPHeaderField: "X-App-Token")
         request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
-        // Content-Length is set by URLSession itself for a body it holds in
-        // memory — it is one of the reserved headers, and setting it here would
-        // be ignored. The worker measures the bytes it actually received
-        // anyway, so nothing depends on the header being right.
         let (body, response) = try await URLSession.shared.upload(for: request, from: data)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw FamilyAPIError.unknownFamily
@@ -354,9 +338,6 @@ struct FamilyAPI: Sendable {
         )
     }
 
-    // Trades the family token for a short-lived signed link to one voice note.
-    // The token goes up in a header and stays there; what comes back grants
-    // exactly this file and expires in minutes.
     func voicePlaybackURL(fileId: String) async throws -> URL {
         struct Link: Decodable { let url: String }
         guard let endpoint = URL(string: "\(AppConfig.joinBaseURL)/story-voice/link") else {
@@ -473,9 +454,6 @@ struct FamilyAPI: Sendable {
         try await call("app_stories", params: ["p_app_token": AppConfig.familyToken])
     }
 
-    // A device that joined via the family link has no auth session of its
-    // own — the app works through the family token alone. Everything keyed
-    // to auth.uid() (push token, role, leaving) must mint one first.
     private func ensureSession() async {
         guard let client = SupabaseHub.client else { return }
         if client.auth.currentSession == nil {
@@ -483,9 +461,6 @@ struct FamilyAPI: Sendable {
         }
     }
 
-    // A device holding the family token belongs to the family. Membership
-    // used to arrive only with a push token, so a phone with notifications
-    // off could read everything and still not sign a postcard.
     func joinFamily() async {
         guard AppConfig.hasFamily else { return }
         await ensureSession()
@@ -518,8 +493,6 @@ struct FamilyAPI: Sendable {
         try? await call("family_entitlement", params: ["p_app_token": AppConfig.familyToken])
     }
 
-    // One call is enough for the whole family: the rest get a quiet note
-    // instead of dialling the same number.
     func reached(parentId: UUID) async throws -> Bool {
         await ensureSession()
         return try await call(
@@ -568,7 +541,6 @@ struct FamilyAPI: Sendable {
         )
     }
 
-    // A date of nil lifts the pause; a date sets or extends it.
     func setPause(parentId: UUID, until: Date?) async throws -> Bool {
         struct Params: Encodable {
             let pAppToken: String
@@ -811,8 +783,6 @@ struct ParentMessage: Decodable, Identifiable, Sendable {
     let createdAt: Date
     let replies: [Reply]?
 
-    // A postcard the family sent back to this message; sentAt is set once the
-    // bot has handed it to Telegram.
     struct Reply: Decodable, Identifiable, Sendable {
         let id: UUID
         let authorName: String
@@ -840,8 +810,6 @@ struct TrendsPayload: Decodable, Sendable {
     let shiftMinutes: Int?
     let missed30d: Int?
 
-    // convertFromSnakeCase turns "missed_30d" into "missed30D"; explicit keys
-    // keep the digit-suffixed field decodable.
     enum CodingKeys: String, CodingKey {
         case recentAvgMinute
         case beforeAvgMinute
@@ -936,8 +904,6 @@ struct MonthPayload: Decodable {
 
 extension SnapshotPayload {
     var model: TodaySnapshot {
-        // The payload repeats the first parent at the top level, so the tail is
-        // everyone else: older builds read the top level and never look here.
         let others = (parents ?? []).dropFirst().map(\.selfModel)
         var model = selfModel.withOthers(others)
         model.myName = me?.name
@@ -1032,10 +998,6 @@ extension SnapshotPayload {
         return DayStatus.Signal(kind: kind, at: signal.at)
     }
 
-    // The stored city is whatever the family typed — usually Cyrillic. The
-    // display dictionary is keyed by the name itself, so «Ульяновск» renders
-    // as Ulyanovsk in English and "Samara" as Самара in Russian; a city we
-    // do not know stays exactly as typed.
     private static func localizedCity(_ raw: String?) -> String? {
         guard let raw, !raw.isEmpty else { return nil }
         let key = "city.\(raw.lowercased().replacingOccurrences(of: " ", with: "_"))"

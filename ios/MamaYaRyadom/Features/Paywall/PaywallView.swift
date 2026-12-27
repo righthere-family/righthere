@@ -135,8 +135,6 @@ struct PaywallView: View {
 
     // MARK: - Buy Button
 
-    // Plans live in one subscription group, so buying another product IS the
-    // plan switch: the store prorates and retires the old plan itself.
     private var isSelectedPurchased: Bool {
         model.purchasedIDs.contains(selectedID)
     }

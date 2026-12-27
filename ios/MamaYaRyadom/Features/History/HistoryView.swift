@@ -48,8 +48,6 @@ struct HistoryView: View {
         .background(Palette.background)
         .rootToolbar(title: L10n.tabHistory)
         .task {
-            // Two parallel waves instead of four sequential jumps: the layout
-            // settles once per wave, not once per request.
             async let familyLoaded: Void = model.loadFamily(using: dependencies.checkinService)
             async let purchasesLoaded: Void = purchases.load()
             _ = await (familyLoaded, purchasesLoaded)
@@ -319,8 +317,6 @@ struct HistoryView: View {
 
     // MARK: - Legend
 
-    // The pause mark is explained only in a month that has one; when four
-    // items do not fit a line, it moves to its own line instead of wrapping.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 16) {

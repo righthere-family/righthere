@@ -107,9 +107,6 @@ struct TodayView: View {
 
     // MARK: - Notifications Off
 
-    // The whole product is the alert that arrives; a phone that has turned
-    // notifications off must say so on the first screen, not on the third
-    // silent day.
     private func refreshPushState() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         isPushDenied = settings.authorizationStatus == .denied
@@ -245,8 +242,6 @@ struct TodayView: View {
                 }
             }
 
-            // The names stay in their own tongue on purpose, same as the
-            // app-language switch: mom must recognise hers at a glance.
             fieldLabel(L10n.formBotLanguage)
             menuRow {
                 Picker("", selection: Bindable(model).botLang) {
@@ -324,8 +319,6 @@ struct TodayView: View {
         .shadow(color: Palette.shade.opacity(0.05), radius: 16, y: 6)
     }
 
-    // The Apple ID was tied to the account on the old phone; signing in with
-    // it here is what brings that account, and its family, to this one.
     private func restoreWithApple(_ result: Result<ASAuthorization, any Error>) async {
         guard let credentials = AppleAccount.credentials(result, attempt: appleAttempt) else {
             if !AppleAccount.wasCancelled(result) { restoreError = L10n.restoreFailed }
@@ -483,7 +476,6 @@ struct TodayView: View {
         return canCollapse(card)
     }
 
-    // A day that needs attention stays open: only calm cards fold away.
     private func canCollapse(_ card: TodayCardState) -> Bool {
         guard hasSeveral else { return false }
         switch card.status {
@@ -503,8 +495,6 @@ struct TodayView: View {
 
     @Environment(\.openURL) private var openURL
 
-    // Pressed by whoever got through: the others see it on the card and get a
-    // quiet note instead of calling the same number again.
     private func reachedButton(for member: Parent) -> some View {
         Button {
             Task { await model.markReached(parentId: member.id, using: dependencies.checkinService) }

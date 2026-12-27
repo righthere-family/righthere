@@ -101,13 +101,8 @@ struct MedsView: View {
     // MARK: - Row
 
     private func medRow(_ med: MedInfo, scrollTo proxy: ScrollViewProxy) -> some View {
-        // Tapping anywhere on the row (or the explicit "edit" label) fills the
-        // editor card below AND scrolls it into view — filling a form the user
-        // cannot see reads as a dead button.
         let beginEdit = {
             model.beginEdit(med)
-            // Next runloop: the editor card may only enter the tree with this
-            // edit (free tier hides it behind the paywall hint until then).
             Task { @MainActor in
                 withAnimation(.easeOut(duration: 0.3)) {
                     proxy.scrollTo("editor", anchor: .bottom)

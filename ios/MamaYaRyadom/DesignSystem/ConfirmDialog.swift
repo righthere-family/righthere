@@ -2,9 +2,6 @@ import SwiftUI
 
 // MARK: - Confirm Dialog
 
-// The house replacement for system confirmation dialogs: a warm card over a
-// dimmed background instead of the iOS action sheet. Destructive-only by
-// design — the only thing we ever confirm is a deletion.
 struct ConfirmDialog: ViewModifier {
     let title: String
     let message: String?
@@ -22,7 +19,6 @@ struct ConfirmDialog: ViewModifier {
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: isPresented)
     }
 
-    // The card slides up from the bottom edge, sheet-like; the dimming fades.
     private var dialog: some View {
         ZStack(alignment: .bottom) {
             Palette.ink.opacity(0.32)

@@ -40,7 +40,6 @@ final class TodayViewModel {
     var cityQuery = ""
     var selectedCity: City?
     var checkinTime = "09:00"
-    // The language the bot will speak to mom; defaults to the app's own.
     var botLang = L10n.effectiveLanguage
 
     let citySearch = CitySearch()
@@ -94,9 +93,6 @@ final class TodayViewModel {
         evening: TodaySnapshot.Evening?,
         reached: TodaySnapshot.Reached?
     ) -> TodayCardState {
-        // Days are counted in the parent's own timezone: the strip shows her
-        // days, and the results underneath were computed there too. The locale
-        // is applied here, not cached: the in-app language can change.
         var calendar = TodayViewModel.calendar
         calendar.timeZone = TimeZone(identifier: parent.timezone) ?? calendar.timeZone
         calendar.locale = L10n.locale
@@ -182,9 +178,6 @@ final class TodayViewModel {
                 stage = .waiting(inviteCode: snapshot.inviteCode)
                 return
             }
-            // Weeks load in parallel BEFORE anything is published: one state
-            // batch means one layout pass instead of a card that lands empty
-            // and then jumps as each strip trickles in.
             let members = [snapshot.parent] + snapshot.others.map(\.parent)
             let loadedWeeks = await withTaskGroup(of: (UUID, [WeekDayResult])?.self) { group in
                 for member in members {
@@ -224,7 +217,6 @@ final class TodayViewModel {
 
     // MARK: Family Creation
 
-    // The call is recorded for everyone; the card then says who made it.
     func markReached(parentId: UUID, using service: any CheckinService) async {
         guard (try? await FamilyAPI().reached(parentId: parentId)) == true else { return }
         await load(using: service)
@@ -253,8 +245,6 @@ final class TodayViewModel {
         }
     }
 
-    // The signed-in account may already have a family; pick it up and load
-    // it the same way a stored token would have on launch.
     func restoreFromAccount(using service: any CheckinService) async -> Bool {
         guard let token = try? await FamilyAPI().myFamilyToken() else { return false }
         AppConfig.storeFamilyToken(token)

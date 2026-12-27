@@ -62,7 +62,6 @@ struct AddParentView: View {
             }
             .padding(.top, 22)
 
-            // Language names stay in their own tongue, like the app switch.
             FormUnderlineValue(
                 label: L10n.formBotLanguage,
                 value: model.botLang == "en" ? "English" : "Русский"
@@ -245,7 +244,6 @@ final class AddParentViewModel {
 
     func choose(_ match: CitySearch.Match) {
         Task {
-            // Resolve first: clearing drops the completion the resolve needs.
             selectedCity = await citySearch.resolve(match)
             cityQuery = match.title
             citySearch.clear()

@@ -3,9 +3,6 @@ import WidgetKit
 
 // MARK: - Parent Choice
 
-// A small widget holds one parent. Left unset, it keeps showing the first one
-// and the medium size lists the whole family; pick somebody and both sizes
-// become about them, so a family can keep one widget per parent.
 struct ParentChoice: AppEntity, Identifiable, Hashable {
     let id: String
     let name: String
@@ -30,8 +27,6 @@ struct ParentChoiceQuery: EntityQuery {
         known()
     }
 
-    // The list comes from the snapshot the app and the widget already share,
-    // so the picker opens instantly and works offline.
     private func known() -> [ParentChoice] {
         guard let snapshot = SharedStore.cachedSnapshot.flatMap(WidgetSnapshot.decode) else { return [] }
         return snapshot.members.map { ParentChoice(id: $0.parent.id, name: $0.parent.displayName) }

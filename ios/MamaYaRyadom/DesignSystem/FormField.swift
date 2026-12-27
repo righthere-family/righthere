@@ -2,9 +2,6 @@ import SwiftUI
 
 // MARK: - Underline Field
 
-// The form language of the app: an entry is a line in a warm document, not a
-// box in a questionnaire. The written value is serif; the underline is
-// quiet until the field is focused, then turns honey.
 struct FormUnderlineField: View {
     let label: String
     let placeholder: String
@@ -35,7 +32,6 @@ struct FormUnderlineField: View {
 
 // MARK: - Underline Value Row
 
-// Same visual language for values picked from a menu rather than typed.
 struct FormUnderlineValue<Menu: View>: View {
     let label: String
     let value: String
@@ -71,8 +67,6 @@ struct FormUnderlineValue<Menu: View>: View {
 
 // MARK: - Primary Button
 
-// Disabled is honest: muted beige, not sickly translucent honey. Honey means
-// "you can press this" and must never lie.
 struct FormPrimaryButton: View {
     let title: String
     var isEnabled = true

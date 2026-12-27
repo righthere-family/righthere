@@ -8,7 +8,6 @@ struct TodaySnapshot: Sendable {
         var at: Date?
     }
 
-    // Somebody in the family called the parent today, so the rest can skip it.
     struct Reached: Sendable, Equatable {
         var name: String
         var at: Date

@@ -165,7 +165,6 @@ struct FamilyView: View {
 
     private var addParentRow: some View {
         Button {
-            // The second parent is where free ends; the first is always open.
             if model.members.count >= 1 && !purchases.gatesOpen {
                 isShowingPaywall = true
             } else {
@@ -261,8 +260,6 @@ struct FamilyView: View {
         .buttonStyle(.plain)
     }
 
-    // The archive grows for everyone; the teaser tells locked-out families
-    // exactly what is waiting behind the door.
     private var storiesTitle: String {
         if purchases.gatesOpen || model.storyCount == 0 {
             return L10n.storiesTitle(kinds: model.parentKinds)

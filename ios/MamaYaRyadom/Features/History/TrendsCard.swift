@@ -2,9 +2,6 @@ import SwiftUI
 
 // MARK: - Trends Card
 
-// Premium answers the question a glance cannot: is anything slowly changing?
-// Not tappable by design — it is a reading, not a door; rows with icons keep
-// it from looking like a button.
 struct TrendsCard: View {
     let trends: TrendsPayload?
 

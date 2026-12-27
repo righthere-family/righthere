@@ -5,8 +5,6 @@ import Foundation
 enum L10n {
     // MARK: Language Override
 
-    // "" follows the system; "ru"/"en" pin the app language. Views re-render
-    // via RootView's .id(...) on change, so strings resolve lazily each time.
     static var languageOverride: String {
         get { UserDefaults.standard.string(forKey: "appLanguage") ?? "" }
         set { UserDefaults.standard.set(newValue, forKey: "appLanguage") }
@@ -25,9 +23,6 @@ enum L10n {
         return bundle
     }
 
-    // The concrete two-letter code the UI is speaking right now — the default
-    // bot language for a newly created parent and the push language sent with
-    // the APNs token.
     static var effectiveLanguage: String {
         if !languageOverride.isEmpty { return languageOverride }
         return (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("ru") ? "ru" : "en"
@@ -104,12 +99,10 @@ enum L10n {
         String(format: String(localized: "status.pausedUntil", bundle: bundle), date)
     }
 
-    // "Until I'm back" in the bot is a ten-year date; nobody should read it.
     static func pauseIsOpenEnded(_ until: Date) -> Bool {
         until.timeIntervalSinceNow > 400 * 86_400
     }
 
-    // The end of a pause under the "Paused" title: a date or "until back".
     static func pauseEnd(_ until: Date) -> String {
         if pauseIsOpenEnded(until) {
             return String(localized: "status.pausedOpenEnded", bundle: bundle)
@@ -117,7 +110,6 @@ enum L10n {
         return statusPausedUntil(pauseDay(until))
     }
 
-    // A pause as one line where there is no title above it.
     static func pauseLine(_ until: Date) -> String {
         if pauseIsOpenEnded(until) {
             return String(localized: "reminders.pausedOpenEnded", bundle: bundle)
@@ -125,7 +117,6 @@ enum L10n {
         return remindersPausedUntil(pauseDay(until))
     }
 
-    // Pause dates arrive as plain days and are kept as UTC midnight.
     private static func pauseDay(_ date: Date) -> String {
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)
         style.timeZone = .gmt
@@ -335,8 +326,6 @@ enum L10n {
     static var postcardSent: String { String(localized: "postcard.sent", bundle: bundle) }
     static var postcardFailed: String { String(localized: "postcard.failed", bundle: bundle) }
 
-    // Dynamic keys must go through Bundle.localizedString: interpolating into
-    // String.LocalizationValue would make the KEY itself "form.name.%@".
     static var formGender: String { String(localized: "form.gender", bundle: bundle) }
     static var parentGenderF: String { String(localized: "parent.gender.f", bundle: bundle) }
     static var parentGenderM: String { String(localized: "parent.gender.m", bundle: bundle) }

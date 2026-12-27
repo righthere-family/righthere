@@ -4,8 +4,6 @@ struct TodayStatusCardView: View {
     
     let state: TodayCardState
     var emphasisesName = false
-    // A card that can be folded back says so with the same chevron the folded
-    // card shows; without this, a family list only ever opened.
     var onCollapse: (() -> Void)?
     let onMedicationsTap: (() -> Void)?
 
@@ -169,7 +167,6 @@ struct TodayStatusCardView: View {
         return date.formatted(style)
     }
     
-    
     // MARK: - Week
     
     private var weekStrip: some View {
@@ -232,7 +229,6 @@ struct TodayStatusCardView: View {
                     .fontWeight(.medium)
                 Spacer()
                 let medicationsInfo = state.medicationsInfo
-                // With nothing scheduled the row is the way in, not a score.
                 if medicationsInfo.total == 0 {
                     Text(L10n.todayMedicationsAdd)
                         .foregroundStyle(Palette.accent)

@@ -2,12 +2,6 @@ import SwiftUI
 
 // MARK: - Root Toolbar
 
-// The three root tabs share one header: a quiet title in the centre, the brand
-// mark trailing, and the settings gear leading where a tab has one — testers
-// read a leading title as a button. The navigation bar itself always exists (with a
-// hidden background) so pushes never toggle bar visibility — toggling is what
-// made outgoing screens jump. On iOS 26 the liquid-glass capsules are removed:
-// glass reads as "tappable", and neither element is.
 private struct RootToolbar: ViewModifier {
     let title: String
     var settingsAction: (() -> Void)?

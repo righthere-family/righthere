@@ -2,9 +2,6 @@ import SwiftUI
 
 // MARK: - Skeleton
 
-// Loading placeholders reuse the real layout: the actual view is rendered with
-// sample data, redacted, and breathes slowly. No separate skeleton mockups to
-// keep in sync, and the calm pulse fits the product better than a shimmer.
 struct SkeletonModifier: ViewModifier {
     @State private var isDimmed = false
 

@@ -3,8 +3,6 @@ import UserNotifications
 
 // MARK: - Push Registrar
 
-// Asks for notification permission only once a family exists: the first
-// question the app asks must never be a system dialog.
 @MainActor
 enum PushRegistrar {
     static func requestAndRegister() async {
@@ -29,8 +27,6 @@ enum PushRegistrar {
 
     static func upload(deviceToken: Data) {
         let token = deviceToken.map { String(format: "%02x", $0) }.joined()
-        // Xcode builds talk to the APNs sandbox; TestFlight and App Store
-        // builds are Release and use production.
         #if DEBUG
         let environment = "sandbox"
         #else
@@ -41,8 +37,6 @@ enum PushRegistrar {
                 token,
                 environment: environment,
                 timezone: TimeZone.current.identifier,
-                // Pushes from the worker arrive in the language this app
-                // speaks; re-registered on every launch and language switch.
                 language: L10n.effectiveLanguage
             )
         }
@@ -103,11 +97,8 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-
 // MARK: - Notification Delegate
 
-// The system hands over its completion blocks without a Sendable mark; this
-// carries one onto the main actor, the only place UIKit accepts it.
 private struct NotificationCompletion: @unchecked Sendable {
     let run: () -> Void
 }
@@ -121,11 +112,6 @@ extension PushAppDelegate: UNUserNotificationCenterDelegate {
         completionHandler([.banner, .list, .sound])
     }
 
-    // UIKit finishes a notification response by refreshing the app snapshot
-    // and asserts that this happens on the main thread. The async form of
-    // this method returned its completion from a background executor, which
-    // aborted the app whenever the response was handled before the scene was
-    // active: a cold start from a tap, or the wave action.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,

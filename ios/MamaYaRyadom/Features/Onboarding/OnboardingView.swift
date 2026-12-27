@@ -438,8 +438,6 @@ private struct ChildPhone: View {
         .shadow(color: Palette.shade.opacity(0.07), radius: 8, y: 3)
     }
 
-    // A second widget for a second parent: the home screen can hold one per
-    // person, and this is where that becomes obvious.
     private var secondWidget: some View {
         HStack(spacing: 7) {
             Circle()

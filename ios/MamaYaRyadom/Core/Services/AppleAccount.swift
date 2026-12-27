@@ -6,13 +6,7 @@ import Supabase
 
 // MARK: - Apple Account
 
-// The account behind the app is anonymous, so a phone that loses its
-// keychain loses the family. Tying an Apple ID to that account keeps the
-// user id and everything attached to it; a new phone then signs in with the
-// same Apple ID and finds the family again.
 enum AppleAccount {
-    // Sign in with Apple wants the hash in the request and Supabase wants the
-    // original to check the token against it.
     struct Attempt {
         let nonce: String
         let hashedNonce: String
@@ -33,15 +27,11 @@ enum AppleAccount {
         case failed
     }
 
-    // What the session kept on the phone says. It can lag behind: the user
-    // in it is a copy made when the session was issued.
     static var isLinked: Bool {
         guard let user = SupabaseHub.client?.auth.currentSession?.user else { return false }
         return hasApple(user)
     }
 
-    // What the server says. When the stored copy disagrees, the session is
-    // renewed so the phone stops remembering the account as it used to be.
     static func linkedState() async -> Bool {
         guard let client = SupabaseHub.client, client.auth.currentSession != nil else { return false }
         guard let user = try? await client.auth.user() else { return isLinked }
@@ -77,7 +67,6 @@ enum AppleAccount {
         return (error as? ASAuthorizationError)?.code == .canceled
     }
 
-    // Keeps the current user id, so memberships, purchases and history stay.
     static func link(_ credentials: OpenIDConnectCredentials) async -> LinkOutcome {
         guard let client = SupabaseHub.client else { return .failed }
         do {
@@ -94,7 +83,6 @@ enum AppleAccount {
         }
     }
 
-    // A fresh phone: the session becomes the account behind this Apple ID.
     static func signIn(_ credentials: OpenIDConnectCredentials) async -> Bool {
         guard let client = SupabaseHub.client else { return false }
         return (try? await client.auth.signInWithIdToken(credentials: credentials)) != nil

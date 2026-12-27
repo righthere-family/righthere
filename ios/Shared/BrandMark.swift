@@ -3,9 +3,6 @@ import SwiftUI
 // MARK: - Brand Mark
 
 struct BrandMark: View {
-    // The mark lives in the navigation bar of both themes. Its colours were
-    // pinned to the light palette, so at night the arc and the child's dot
-    // sank into the background and only the sun was left.
     @Environment(\.colorScheme) private var scheme
 
     private var ink: Color { scheme == .dark ? hex(0xE8E6E1) : hex(0x33291F) }

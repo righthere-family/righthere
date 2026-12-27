@@ -3,8 +3,6 @@ import UIKit
 
 // MARK: - Doctor Report
 
-// One A4 page: who, which period, medications, and every day of the month.
-// Rendered locally — health data never leaves the phone for this.
 struct DoctorReportView: View {
     let parent: Parent
     let monthTitle: String

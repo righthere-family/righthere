@@ -16,8 +16,6 @@ enum Palette {
     static let alertTint = dynamic(light: 0xF5E8EA, dark: 0x3A2A2E)
     static let formDisabled = dynamic(light: 0xEDE6DA, dark: 0x2A2F36)
 
-    // A shadow is dark in both themes. Ink is cream at night, so shadows drawn
-    // with it lit the cards up instead of lifting them off the background.
     static let shade = dynamic(light: 0x33291F, dark: 0x000000)
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {

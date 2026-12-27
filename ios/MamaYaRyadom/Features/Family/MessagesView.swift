@@ -12,8 +12,6 @@ struct MessagesView: View {
     @State private var model = MessagesViewModel()
     @State private var replying: ReplyTarget?
 
-    // A reply needs the message and its author together, so the sheet gets
-    // both as one item.
     private struct ReplyTarget: Identifiable {
         let message: ParentMessage
         let parent: Parent
@@ -52,8 +50,6 @@ struct MessagesView: View {
             UnreadMessages.markSeen(through: model.messages.map(\.createdAt).max())
             router.unreadMessages = 0
         }
-        // The bot hands a letter over on its own schedule, so a fresh reply
-        // sits in "waiting" for up to a minute: keep asking until it moves.
         .task(id: model.pendingReplies) {
             while !Task.isCancelled, model.pendingReplies > 0 {
                 try? await Task.sleep(for: .seconds(10))
@@ -157,8 +153,6 @@ struct MessagesView: View {
 
     // MARK: - Reply
 
-    // A reply reads as a thread under the parent's words: a thin bar, who
-    // wrote back, the text, and whether the bot has passed it on yet.
     private func replyRow(_ reply: ParentMessage.Reply) -> some View {
         HStack(alignment: .top, spacing: 10) {
             RoundedRectangle(cornerRadius: 1)
@@ -341,8 +335,6 @@ final class MessagesViewModel {
         await fetchAssets(for: loaded)
     }
 
-    // A reply just went out from the sheet: pick up the feed again so the
-    // bubble shows under the message without a full reload.
     func refresh() async {
         guard let loaded = try? await FamilyAPI().parentMessages() else { return }
         messages = loaded
@@ -361,9 +353,6 @@ final class MessagesViewModel {
     }
 
     private func fetchAssets(for loaded: [ParentMessage]) async {
-        // Photos resolve to short-lived signed links; voice notes are small,
-        // so they download whole — the waveform and duration need the bytes,
-        // and AVPlayer streaming needs range support the worker does not have.
         await withTaskGroup(of: Payload?.self) { group in
             for message in loaded {
                 if let fileId = message.photoFileId, photoURLs[message.id] == nil {
@@ -428,8 +417,6 @@ final class MessagesViewModel {
         }
         guard let track else { return }
 
-        // Route to the speakers even with the silent switch on: a voice note
-        // is something the user explicitly asked to hear.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         try? AVAudioSession.sharedInstance().setActive(true)
         guard let audio = try? AVAudioPlayer(data: track.data, fileTypeHint: AVFileType.caf.rawValue) else {

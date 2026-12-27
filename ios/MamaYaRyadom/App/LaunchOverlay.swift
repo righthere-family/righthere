@@ -2,25 +2,12 @@ import SwiftUI
 
 // MARK: - Launch Overlay
 
-// The static launch screen (storyboard) shows LaunchScene over the beige
-// field with the tagline at the bottom. This overlay opens on the exact same
-// pixels — the same image assets — so the hand-off is invisible. Then the
-// scene comes alive: a spark runs the arc from the honey dot to the graphite
-// one, and the whole scene lifts away into the app.
-//
-// The storyboard is rendered by the system in the phone's appearance, not the
-// theme chosen in the app, so its assets are light-only and the overlay pins
-// itself to light as well. Whatever theme the app runs in fades in underneath
-// as the scene lifts, instead of the screen snapping from dark to light.
 struct LaunchOverlay: View {
     @Binding var isPresented: Bool
     @State private var sparkT: CGFloat = 0
     @State private var isLit = false
     @State private var isLifting = false
 
-    // LaunchScene geometry, in the image's own 220x105pt space: the same
-    // quadratic curve the dotted arc is drawn along, so the spark rides the
-    // dots instead of floating above them.
     private static let arcFrom = CGPoint(x: 66.33, y: 44)
     private static let arcTo = CGPoint(x: 153.33, y: 44)
     private static let arcControl = CGPoint(x: 109.83, y: -4.67)
@@ -54,9 +41,6 @@ struct LaunchOverlay: View {
                     .padding(.bottom, 64)
             }
         }
-        // The storyboard centers in the full screen; without this the overlay
-        // would center in the safe area, a dozen points lower, and the scene
-        // would visibly hop at hand-off.
         .ignoresSafeArea()
         .colorScheme(.light)
         .opacity(isLifting ? 0 : 1)
@@ -83,8 +67,6 @@ struct LaunchOverlay: View {
 
 // MARK: - Spark Path
 
-// A plain withAnimation over t would tween .position in a straight line;
-// Animatable re-evaluates every frame, so the spark truly rides the arc.
 private struct SparkOnArc: ViewModifier, @preconcurrency Animatable {
     var t: CGFloat
     let from: CGPoint
@@ -107,7 +89,6 @@ private struct SparkOnArc: ViewModifier, @preconcurrency Animatable {
             )
     }
 }
-
 
 // MARK: - Sun
 
