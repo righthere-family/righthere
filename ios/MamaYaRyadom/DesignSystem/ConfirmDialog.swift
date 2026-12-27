@@ -49,6 +49,7 @@ struct ConfirmDialog: ViewModifier {
                 }
 
                 Button {
+                    guard isPresented else { return }
                     isPresented = false
                     action()
                 } label: {
